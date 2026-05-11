@@ -1,10 +1,14 @@
 'use client';
 
+import Sidebar from "@/components/layout/Sidebar";
 import LoginPage from "./login/page";
+import Navbar from "@/components/layout/Navbar";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
+    <div>
+        <Sidebar />
+        <Navbar />
         <LoginPage />
     </div>
   );
