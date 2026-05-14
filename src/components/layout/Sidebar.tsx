@@ -1,6 +1,8 @@
 import { Car, History, LayoutDashboard, LogOut, Settings } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useAppDispatch } from '@/store/hooks';
+import { logout } from "@/store/slices/authSlice";
 
 const menuItems = [
     { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },
@@ -11,6 +13,15 @@ const menuItems = [
 
 export default function Sidebar() {
     const pathname = usePathname();
+
+    const dispatch = useAppDispatch();
+    const router = useRouter();
+
+    const handleLogout = () => {
+        dispatch(logout());
+        router.push('/login');
+    }
+
     return (
         <aside className="w-64 bg-slate-900 text-slate-300 min-h-screen p-4 flex flex-col">
             <div className="flex items-center gap-2 px-2 mb-10 text-white">
@@ -38,7 +49,7 @@ export default function Sidebar() {
                 })}
             </nav>
 
-            <button className="flex items-center gap-3 px-3 py-2 mt-auto text-red-400 hover:bg-red-500/10 rounded-lg transition-colors font-medium">
+            <button onClick={handleLogout} className="flex items-center gap-3 px-3 py-2 mt-auto text-red-400 hover:bg-red-500/10 rounded-lg transition-colors font-medium">
                 <LogOut size={20} />
                 <span>Sign Out</span>
             </button>

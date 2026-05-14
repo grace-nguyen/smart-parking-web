@@ -1,8 +1,11 @@
 'use client';
 
+import { useAppSelector } from "@/store/hooks";
 import { Bell, Search, UserCircle } from "lucide-react";
 
 export default function Navbar() {
+    const { userName } = useAppSelector((state) => state.auth);
+
     return (
         <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-10">
             <div className="relative w-96">
@@ -23,7 +26,7 @@ export default function Navbar() {
                 <div className="h-8 w-[1px] bg-slate-200 mx-2"></div>
                 <div className="flex items-center gap-3 cursor-pointer group">
                     <div className="text-right">
-                        <p className="text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Admin User</p>
+                        <p className="text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">{userName || 'User'}</p>
                         <p className="text-xs text-slate-500">System Administrator</p>
                     </div>
                     <UserCircle size={36} className="text-slate-400 group-hover:text-indigo-600 transition-colors" />
