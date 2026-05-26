@@ -5,9 +5,8 @@ export enum VehicleType {
 }
 
 export interface Vehicle {
-    id: string;
     licensePlate: string;
-    vehicleType: VehicleType;
+    vehicleType: string;
     entryTime: string;
     hourlyRate: number;
 }

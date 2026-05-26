@@ -1,13 +1,19 @@
 'use client';
 
-import { CarFront, Filter, Loader2, Plus, Search } from "lucide-react";
+import { CarFront, CheckCircle, Filter, Loader2, Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Vehicle, VehicleType } from '@/types/Vehicle';
+import { Vehicle } from '@/types/Vehicle';
 import { vehicleService } from "@/services/vehicleService";
+import toast, { Toaster } from "react-hot-toast";
+import CheckoutConfirmModal from "@/components/modals/CheckoutConfirmModal";
+import { handleApiError } from "@/ultils/errors";
 
 export default function VehiclePage() {
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [processingId, setProcessingId] = useState<string | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
     useEffect(() => {
         fetchVehicles();
@@ -17,19 +23,44 @@ export default function VehiclePage() {
         try {
             const data = await vehicleService.getAllVehicles();
             setVehicles(data);
-        } catch (error) {
-            console.error("Failed to fetch vehicles:", error);
+        } catch (error: unknown) {
+           handleApiError(error)
         } finally {
             setIsLoading(false);
         }
     }
 
-    const getVehicleTypeName = (type: VehicleType ) => {
-        return VehicleType[type];
+    const triggerConfirmModal = (vehicle: Vehicle) => {
+        setSelectedVehicle(vehicle);
+        setIsModalOpen(true);
+    }
+
+    const handleConfirmCheckout = async () => {
+        if (!selectedVehicle) return;
+
+        const plate = selectedVehicle.licensePlate;
+        setIsModalOpen(false);
+        setProcessingId(plate);
+
+        try {
+            const result = await vehicleService.checkoutVehicle(plate);
+
+            setVehicles((prev) => prev.filter((v) => v.licensePlate !== plate));
+            toast.success(
+                `Vehicle ${plate} checked out successfully!`,
+                { duration: 3000, icon : '🚗' }
+            )
+        } catch(error: unknown) {
+            handleApiError(error);
+        } finally {
+            setProcessingId(null);
+            setSelectedVehicle(null);
+        }
     }
 
     return (
         <div className="space-y-6">
+            <Toaster position="top-right" />
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between  gap-4">
                 <div>
@@ -76,23 +107,37 @@ export default function VehiclePage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
-                            {vehicles.map((v) => (
-                                <tr key={v.id} className="hover:bg-slate-50 transition-colors">
-                                <td className="px-6 py-4 font-bold text-slate-800">{v.licensePlate}</td>
-                                <td className="px-6 py-4">
-                                    <span className="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold rounded-full uppercase">
-                                        {getVehicleTypeName(v.vehicleType)}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 text-slate-600 text-sm">{new Date(v.entryTime).toLocaleString('en-AU')}</td>
-                                <td className="px-6 py-4 text-slate-600 text-medium">{v.hourlyRate}/hr</td>
-                                <td className="px-6 py-4 text-right">
-                                    <button className="text-indigo-600 font-bold hover:text-indigo-800 transition-colors">
-                                        Checkout
-                                    </button>
-                                </td>
-                            </tr>
-                            ))}
+                            {vehicles.map((v) => {
+                                const isProcessing = processingId === v.licensePlate;
+                                return (
+                                    <tr key={v.licensePlate} className="hover:bg-slate-50 transition-colors">
+                                    <td className="px-6 py-4 font-bold text-slate-800">{v.licensePlate}</td>
+                                    <td className="px-6 py-4">
+                                        <span className="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold rounded-full uppercase">
+                                            {v.vehicleType}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 text-slate-600 text-sm">{new Date(v.entryTime).toLocaleString('en-AU')}</td>
+                                    <td className="px-6 py-4 text-slate-600 text-medium">{v.hourlyRate}/hr</td>
+                                    <td className="px-6 py-4 text-right">
+                                        <button 
+                                            onClick={() => triggerConfirmModal(v)}
+                                            disabled={processingId !== null}
+                                            className="text-indigo-600 font-bold hover:text-indigo-800 transition-colors"
+                                        >
+                                            {isProcessing ? (
+                                                <Loader2 className="animate-spin" size={16} />
+                                            ): (
+                                                <>
+                                                    <CheckCircle className="mr-1.5" size={14} />
+                                                    Checkout
+                                                </>
+                                            )}
+                                        </button>
+                                    </td>
+                                </tr>
+                             );
+                            })}
                         </tbody>
                     </table>
                 </div>
@@ -104,6 +149,12 @@ export default function VehiclePage() {
                 </div>
                 )}
             </div>
+            <CheckoutConfirmModal 
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onConfirm={handleConfirmCheckout}
+                vehicle={selectedVehicle}
+            />
         </div>
     )
 }
