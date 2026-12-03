@@ -11,6 +11,11 @@ export const vehicleService = {
     checkoutVehicle: async (licensePlate: string): Promise<{ message: string; fee: number }> => {
         const response = await api.delete(`/parking/${licensePlate}`);
         return response.data;
+    },
+
+    addVehicle: async (vehicleData: { licensePate: string; vehicleType: number; hourlyRate: number }): Promise<Vehicle> => {
+        const response = await api.post<Vehicle>('/parking', vehicleData);
+        return response.data;
     }
 
 }

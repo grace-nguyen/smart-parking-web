@@ -7,13 +7,15 @@ import { vehicleService } from "@/services/vehicleService";
 import toast, { Toaster } from "react-hot-toast";
 import CheckoutConfirmModal from "@/components/modals/CheckoutConfirmModal";
 import { handleApiError } from "@/ultils/errors";
+import AddVehicleModal from "@/components/modals/AddVehicleModal";
 
 export default function VehiclePage() {
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
     const [processingId, setProcessingId] = useState<string | null>(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+    const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
 
     useEffect(() => {
         fetchVehicles();
@@ -58,6 +60,10 @@ export default function VehiclePage() {
         }
     }
 
+    const handleVehicleAdded = (newVehicle: Vehicle) => {
+        setVehicles((prev) => [newVehicle, ...prev]);
+    }
+
     return (
         <div className="space-y-6">
             <Toaster position="top-right" />
@@ -67,7 +73,10 @@ export default function VehiclePage() {
                     <h1 className="text-2xl font-bold text-slate-800">Vehicle Management</h1>
                     <p className="text-slate-500">View and manage all vehicles currently in the parking lot.</p>
                 </div>
-                <button className="flex items-center justify-center gap-2 bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200">
+                <button 
+                    onClick={() => setIsAddModalOpen(true)}
+                    className="flex items-center justify-center gap-2 bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200"
+                >
                     <Plus size={20} />
                     <span>New Entry</span>
                 </button>
@@ -154,6 +163,12 @@ export default function VehiclePage() {
                 onClose={() => setIsModalOpen(false)}
                 onConfirm={handleConfirmCheckout}
                 vehicle={selectedVehicle}
+            />
+
+            <AddVehicleModal 
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+                onVehicleAdded={handleVehicleAdded}
             />
         </div>
     )

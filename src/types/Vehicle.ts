@@ -10,3 +10,16 @@ export interface Vehicle {
     entryTime: string;
     hourlyRate: number;
 }
+
+export interface VehicleFormData {
+    licensePlate: string;
+    vehicleType: number;
+    hourlyRate: number;
+}
+
+
+export const VEHICLE_REVENUE_RATES: Record<VehicleType, number> = {
+    [VehicleType.Car] : 10,
+    [VehicleType.Van]: 15,
+    [VehicleType.Motorbike]: 5
+}
