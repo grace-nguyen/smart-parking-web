@@ -1,14 +1,20 @@
-import { Car, History, LayoutDashboard, LogOut, Settings } from "lucide-react"
+import { Car, LayoutDashboard, LogOut } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAppDispatch } from '@/store/hooks';
 import { logout } from "@/features/auth/authSlice";
 
 const menuItems = [
-    { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },
-    { icon: Car, label: 'Parking Map', href: '/dashboard/vehicles' },
-    { icon: History, label: 'History', href: 'dashboard/history' },
-    { icon: Settings, label: 'Settings', href:'/dashboard/settings' }
+    { 
+        icon: LayoutDashboard, 
+        label: 'Overview', 
+        href: '/dashboard' 
+    },
+    { 
+        icon: Car, 
+        label: 'Active Parking', 
+        href: '/vehicles' 
+    }
 ]
 
 export default function Sidebar() {
