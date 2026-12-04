@@ -1,4 +1,5 @@
-import { StoreProvider } from "@/store/StoreProvider";
+import { StoreProvider } from "@/providers/StoreProvider";
+import QueryProvider from "@/providers/QueryProvider";
 import "./globals.css";
 
 
@@ -15,7 +16,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <StoreProvider>
-          {children}
+          <QueryProvider>
+            {children}
+          </QueryProvider>
         </StoreProvider>
       </body>
     </html>

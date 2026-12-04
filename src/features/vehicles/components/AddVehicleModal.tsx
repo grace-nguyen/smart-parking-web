@@ -1,6 +1,6 @@
 'use client';
 
-import { Vehicle, VehicleFormData, VehicleType } from "@/types/Vehicle";
+import { Vehicle, VehicleFormData, VehicleType } from "@/features/vehicles/type";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { Loader2, PlusCircle, X } from "lucide-react";
 import { useState } from "react";

@@ -12,7 +12,7 @@ export default function DashboardOverview() {
     <div className='space-y-8'>
         <div>
             <h1 className='text-2xl font-bold text-slate-800'>System Overview</h1>
-            <p className='text-slate-500'>Welcome back! Here is what's happening today.</p>
+            <p className='text-slate-500'>Welcome back! Here is what&apos;s happening today.</p>
         </div>
         {/* Stats Grid */}
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6'>

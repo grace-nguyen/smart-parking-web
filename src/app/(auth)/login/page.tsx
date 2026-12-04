@@ -5,10 +5,10 @@ import { useActionState } from "react";
 import { useAppDispatch } from "@/store/hooks";
 import { Loader2, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
-import api from '../../services/api';
-import { setCredentials } from "@/store/slices/authSlice";
+import api from '../../../lib/api';
+import { setCredentials } from "@/features/auth/authSlice";
 import axios from 'axios';
-import GuestGuard from '@/components/auth/GuestGuard';
+import GuestGuard from '@/features/auth/components/GuestGuard';
 
 type ActionState = string | null;
 

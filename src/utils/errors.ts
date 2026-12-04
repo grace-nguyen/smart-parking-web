@@ -1,4 +1,4 @@
-import { ParkingApiErrorResponse } from "@/types/Error";
+import { ParkingApiErrorResponse } from "@/types/api";
 import axios from "axios";
 import toast from "react-hot-toast";
 

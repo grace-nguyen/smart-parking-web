@@ -1,7 +1,7 @@
-'use client';
+    'use client';
 
 import { Provider } from "react-redux";
-import { store } from "./store";
+import { store } from "../store/store";
 import { ReactNode } from "react";
 
 interface Props {

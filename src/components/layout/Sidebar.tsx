@@ -2,7 +2,7 @@ import { Car, History, LayoutDashboard, LogOut, Settings } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAppDispatch } from '@/store/hooks';
-import { logout } from "@/store/slices/authSlice";
+import { logout } from "@/features/auth/authSlice";
 
 const menuItems = [
     { icon: LayoutDashboard, label: 'Overview', href: '/dashboard' },

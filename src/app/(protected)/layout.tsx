@@ -1,6 +1,6 @@
 'use client';
 
-import AuthGuard from "@/components/auth/AuthGuard";
+import AuthGuard from "@/features/auth/components/AuthGuard";
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 

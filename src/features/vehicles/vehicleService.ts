@@ -1,5 +1,5 @@
-import { Vehicle } from "@/types/Vehicle";
-import api from "./api";
+import { Vehicle } from "@/features/vehicles/type";
+import api from "../../lib/api";
 
 
 export const vehicleService = {

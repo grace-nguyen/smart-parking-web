@@ -1,6 +1,6 @@
 'use client';
 
-import { Vehicle } from "@/types/Vehicle";
+import { Vehicle } from "@/features/vehicles/type";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { AlertTriangle, X } from "lucide-react";
 

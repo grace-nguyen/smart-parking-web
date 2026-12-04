@@ -1,13 +1,13 @@
 'use client';
 
 import { CarFront, CheckCircle, Filter, Loader2, Plus, Search } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Vehicle } from '@/types/Vehicle';
-import { vehicleService } from "@/services/vehicleService";
+import { useEffect, useState, useCallback } from "react";
+import { Vehicle } from '@/features/vehicles/type';
+import { vehicleService } from "@/features/vehicles/vehicleService";
 import toast, { Toaster } from "react-hot-toast";
-import CheckoutConfirmModal from "@/components/modals/CheckoutConfirmModal";
-import { handleApiError } from "@/ultils/errors";
-import AddVehicleModal from "@/components/modals/AddVehicleModal";
+import CheckoutConfirmModal from "@/features/vehicles/components/CheckoutConfirmModal";
+import { handleApiError } from "@/utils/errors";
+import AddVehicleModal from "@/features/vehicles/components/AddVehicleModal";
 
 export default function VehiclePage() {
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -17,11 +17,7 @@ export default function VehiclePage() {
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
 
-    useEffect(() => {
-        fetchVehicles();
-    }, []);
-    
-    const fetchVehicles = async() => {
+    const fetchVehicles = useCallback(async() => {
         try {
             const data = await vehicleService.getAllVehicles();
             setVehicles(data);
@@ -30,7 +26,12 @@ export default function VehiclePage() {
         } finally {
             setIsLoading(false);
         }
-    }
+    }, []);
+
+    useEffect(() => {
+        fetchVehicles();
+    }, [fetchVehicles]);
+    
 
     const triggerConfirmModal = (vehicle: Vehicle) => {
         setSelectedVehicle(vehicle);
