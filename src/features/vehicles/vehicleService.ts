@@ -1,21 +1,37 @@
-import { Vehicle } from "@/features/vehicles/type";
-import api from "../../lib/api";
-
+import api from "@/lib/api"
+import type { ApiResponse } from "@/types/api"
+import type { 
+    Vehicle,
+    CheckInRequest,
+    CheckoutReceipt
+} from './types';
 
 export const vehicleService = {
-    getAllVehicles: async (): Promise<Vehicle[]> => {
-        const response = await api.get<Vehicle[]>('/parking');
+    getAllVehicles: async (
+        signal?: AbortSignal
+    ): Promise<Vehicle[]> => {
+        const response = await api.get<Vehicle[]>(
+            "/parking", 
+            { signal }
+        );
+
         return response.data;
     },
 
-    checkoutVehicle: async (licensePlate: string): Promise<{ message: string; fee: number }> => {
-        const response = await api.delete(`/parking/${licensePlate}`);
-        return response.data;
+    addVehicle: async (
+        vehicleData: CheckInRequest
+    ): Promise<void> => {
+        await api.post("/parking", vehicleData)
     },
 
-    addVehicle: async (vehicleData: { licensePate: string; vehicleType: number; hourlyRate: number }): Promise<Vehicle> => {
-        const response = await api.post<Vehicle>('/parking', vehicleData);
-        return response.data;
+    checkoutVehicle: async (
+        licensePlate: string
+    ): Promise<CheckoutReceipt> => {
+        const response = await api.delete<ApiResponse<CheckoutReceipt>>(
+            `/parking/${encodeURIComponent(licensePlate)}`
+        );
+
+        return response.data.data;
     }
-
 }
+

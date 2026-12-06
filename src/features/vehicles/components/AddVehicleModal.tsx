@@ -1,6 +1,6 @@
 'use client';
 
-import { Vehicle, VehicleFormData, VehicleType } from "@/features/vehicles/type";
+import { Vehicle, VehicleFormData, VehicleType } from "@/features/vehicles/types";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { Loader2, PlusCircle, X } from "lucide-react";
 import { useState } from "react";
@@ -11,14 +11,13 @@ interface AddVehicleModalProps {
     readonly onVehicleAdded: (newVehicle: Vehicle) => void;
 }
 
-const initialFormSate: VehicleFormData = {
+const initialFormState: VehicleFormData = {
     licensePlate: '',
-    vehicleType: 0,
-    hourlyRate: 10
+    vehicleType: VehicleType.Car
 }
 
 export default function AddVehicleModal({ isOpen, onClose, onVehicleAdded }: AddVehicleModalProps) {
-    const [formData, setFormData] = useState<VehicleFormData>(initialFormSate);
+    const [formData, setFormData] = useState<VehicleFormData>(initialFormState);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleInputChange = () => {}
@@ -77,21 +76,6 @@ export default function AddVehicleModal({ isOpen, onClose, onVehicleAdded }: Add
                             </select>
                          </div>
                          
-                         {/** Price */}
-                         <div>
-                            <label className="block text-sm font-bold text-slate-700 mb-1">Hourly Rate ($)</label>
-                            <input 
-                                type="number"
-                                name="hourlyRate"
-                                value={formData.hourlyRate}
-                                onChange={handleInputChange}
-                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 font-medium"
-                                min={0}
-                                max={200}
-                                disabled={isSubmitting}
-                            />
-                         </div>
-
                         <div className="flex gap-3 mt-6 pt-2">
                             <button
                                 type="button"
