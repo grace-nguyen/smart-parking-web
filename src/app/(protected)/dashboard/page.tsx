@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { Car, User, CircleDollarSign, Clock } from 'lucide-react';
+
+export const metadata: Metadata = {
+    title: "Overview",
+};
 
 const stats = [
     { label: 'Vehicles In', value: '42', icon: Car, color: 'bg-blue-500'  },

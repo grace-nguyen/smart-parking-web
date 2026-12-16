@@ -1,31 +1,46 @@
-
 'use client';
-import { useAppSelector } from "@/store/hooks";
+
+import { useEffect, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { useRouter } from "next/navigation";
-import { ReactNode, useEffect } from "react";
+
+import { useAppSelector } from '@/store/hooks';
+import { selectAuthStatus } from '../authSelectors';
 
 interface GuestGuardProps {
     readonly children: ReactNode;
 }
 
 export default function GuestGuard({ children }: GuestGuardProps) {
-    const { isAuthenticated } = useAppSelector((state) => state.auth);
+    const status = useAppSelector(selectAuthStatus);
     const router = useRouter();
 
     useEffect(() => {
-        if (isAuthenticated) {
-            router.push('/dashboard')
+        if (status === 'authenticated') {
+            router.replace('/dashboard');
         }
-    }, [isAuthenticated, router]);
+    }, [status, router]);
 
-    if (isAuthenticated) {
+    if (status !== 'unauthenticated') {
         return (
-            <div className='min-h-screen flex flex-col items-center justify-center bg-slate-50'>
-                <Loader2 className='animate-spin text-indigo-600 mb-4' size={40} />
-                <p className='text-slate-500 font-medium italic'>Verifying your secction...</p>
+            <div
+                role='status'
+                className='min-h-screen flex flex-col items-center justify-center bg-slate-50'
+            >
+                <Loader2 
+                    className='animate-spin text-indigo-600 mn-4'
+                    size={48}
+                    aria-hidden="true"
+                />
+
+                <p className='text-slate-50 font-medium'>
+                    {status === 'initializing'
+                        ? 'Verifying your session...'
+                        : 'Redirecting to dashboard..'
+                    }
+                </p>
             </div>
         );
     }
-    return <>{children}</>
+    return <>{children}</>;
 }

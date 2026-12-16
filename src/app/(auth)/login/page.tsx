@@ -1,46 +1,60 @@
 'use client';
 
-import { toast, Toaster } from 'react-hot-toast';
 import { useActionState } from "react";
-import { useAppDispatch } from "@/store/hooks";
 import { Loader2, LogIn } from "lucide-react";
-import { useRouter } from "next/navigation";
-import api from '../../../lib/api';
-import { setCredentials } from "@/features/auth/authSlice";
+import { toast } from 'react-hot-toast';
 import axios from 'axios';
+
+import { useAppDispatch } from "@/store/hooks";
+import { setCredentials } from "@/features/auth/authSlice";
+import { authService } from "@/features/auth/authService";
+import { authStorage } from "@/features/auth/authStorage";
 import GuestGuard from '@/features/auth/components/GuestGuard';
 
 type ActionState = string | null;
 
 export default function LoginPage() {
     const dispatch = useAppDispatch();
-    const router = useRouter();
 
     const loginAction = async (prevState: ActionState, formData: FormData): Promise<ActionState> => {
-        const username = formData.get('username') as string;
-        const password = formData.get('password') as string;
+        const username = String(formData.get('username') ?? '').trim();
+        const password = String(formData.get('password') ?? '').trim();
+
+        if (!username || !password) {
+            return 'Please enter username and password';
+        }
 
         try {
-            const response = await api.post('/auth/login', { username, password });
+            const session = await authService.login({ 
+                username, 
+                password 
+            });
 
-            // Dispatch to redux
-            dispatch(setCredentials({ 
-                token: response.data.token,
-                userName: response.data.username
-             }));
-
-            toast.success('Login successful! Welcome back.', { position: 'bottom-center'});
+            authStorage.saveSession(session);
             
-            // Navigate to home
-            setTimeout(() => router.push('/dashboard'), 1000)
+            dispatch(setCredentials(session));
+
+            toast.success('Login successful! Welcome back.', {
+                position: 'bottom-center'
+            });
 
             return null;
-        } catch (err: unknown) {
-            if (axios.isAxiosError(err)) {
-                toast.error( err.response?.data?.message || 'Invalid credentials, please try again.');
-                return 'Login failed'
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+                if (!error.response) {
+                    return 'Unable to connect to the server. Please try again.';
+                }
+
+                const status = error.response.status;
+
+                if (status === 400 || status === 401) {
+                    return 'Invalid username or password';
+                }
+
+                return 'Unable to sign in. Please try again.';
             }
-            return 'An unexpected error occured'
+
+            return 'An unexpected error occurred. Please try again.';
         }
     };
 
@@ -48,14 +62,14 @@ export default function LoginPage() {
     const [ errorMessage, formAction, isPending ] = useActionState<ActionState, FormData>(
         loginAction,
         null
-    )
+    );
 
     return (
         <GuestGuard>
             <div className="min-h-screen flex items-center justify-center bg-slate-50">
-                <Toaster />
                 <form
                     action={formAction}
+                    aria-busy={isPending}
                     className="p-8 bg-white shadow-xl rounded-2xl w-full max-w-md border border-slate-50"
                 >
                     <div className="flex items-center gap-2 mb-6 text-indigo-600">
@@ -63,29 +77,48 @@ export default function LoginPage() {
                         <h1 className="text-2xl font-bold text-slate-800">Smart Parking System</h1>
                     </div>
                     <p className="text-slate-500 mb-6 text-sm">Please sign in to manage your parking slots.</p>
+
                     {errorMessage && (
-                        <div className="">
+                        <div 
+                            role="alert"
+                            className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                             {errorMessage}
                         </div>
                     )}
-                    <div className="space-y-4">
-                        <div className="username">
-                            <label htmlFor="username"  className="block text-sm font-medium text-slate-700 mb-1">Username</label>
+
+                    <fieldset
+                        disabled={isPending}
+                        className="space-y-4"
+                    >
+                        <div>
+                            <label 
+                                htmlFor="username"  
+                                className="block text-sm font-medium text-slate-700 mb-1"
+                            >
+                                Username
+                            </label>
                             <input
                                 id="username"
                                 name="username"
                                 type="text"
+                                autoComplete="username"
                                 className="w-full p-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
                                 placeholder="Enter your username"
                                 required
                             />
                         </div>
-                        <div className="password">
-                            <label htmlFor="password"  className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <div>
+                            <label 
+                                htmlFor="password"  
+                                className="block text-sm font-medium text-slate-700 mb-1"
+                            >
+                                Password
+                            </label>
                             <input 
                                 id="password"
                                 name="password"
                                 type="password"
+                                autoComplete="current-password"
                                 className="w-full p-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
                                 placeholder="Enter your password"
                                 required
@@ -95,12 +128,16 @@ export default function LoginPage() {
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="w-full bg-indigo-600 text-white p-3 rounded-lg font-bold hover:bg-indigo-700 transition-colors disabled:bg-slate-400"
+                            className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white p-3 rounded-lg font-bold hover:bg-indigo-700 transition-colors disabled:bg-slate-400"
                         >
                             {isPending ? (
                                 <>
-                                    <Loader2 className="animate-spin size={20}" />
-                                    <span>Verifying...</span>
+                                    <Loader2 
+                                        size={20} 
+                                        className="animate-spin" 
+                                        aria-hidden="true"
+                                    />
+                                    <span>Signing in...</span>
                                 </>
                             ): (
                                 <>
@@ -108,7 +145,7 @@ export default function LoginPage() {
                                 </>
                             )}
                         </button>
-                    </div>
+                    </fieldset>
                 </form>
             </div>
         </GuestGuard>

@@ -1,10 +1,12 @@
 'use client';
 
+import { selectCurrentUser } from "@/features/auth/authSelectors";
 import { useAppSelector } from "@/store/hooks";
 import { Bell, Search, UserCircle } from "lucide-react";
 
 export default function Navbar() {
-    const { userName } = useAppSelector((state) => state.auth);
+    const user = useAppSelector(selectCurrentUser);
+    const userName = user?.username;
 
     return (
         <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-10">

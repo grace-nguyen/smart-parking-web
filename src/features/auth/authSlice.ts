@@ -1,36 +1,51 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { AuthSession, AuthState } from './types';
 
-interface AuthState {
-    token: string | null;
-    userName: string | null;
-    isAuthenticated: boolean;
-}
-
-const initialState: AuthState = {
-    token: typeof window !== 'undefined' ? localStorage.getItem('token') : null,
-    userName: typeof window !== 'undefined' ? localStorage.getItem('userName'): null,
-    isAuthenticated: typeof window !== 'undefined' ? !!localStorage.getItem('token') : false,
-};
+const initialState = {
+    status: 'initializing',
+    session: null,
+} satisfies AuthState as AuthState;
 
 const authSlice = createSlice({
     name: 'auth',
     initialState,
     reducers: {
-        setCredentials: (state, action: PayloadAction<{ token: string; userName: string }>) => {
-            state.token = action.payload.token;
-            state.userName = action.payload.userName;
-            state.isAuthenticated = true;
-            localStorage.setItem('token', action.payload.token);
-        },
-        logout: (state) => {
-            state.token = null;
-            state.userName = null;
-            state.isAuthenticated = false;
-            localStorage.removeItem('token');
-            localStorage.removeItem('userName');
-        }
-    }
-})
+        setCredentials: (
+            _state,
+            action: PayloadAction<AuthSession>
+        ): AuthState => ({
+            status: 'authenticated',
+            session: action.payload,
+        }),
 
-export const { setCredentials, logout } = authSlice.actions;
-export default authSlice.reducer; 
+        initializeAuth: (
+            _state,
+            action: PayloadAction<AuthSession | null>
+        ): AuthState => {
+            if (action.payload) {
+                return {
+                    status: 'authenticated',
+                    session: action.payload
+                };
+            }
+            return {
+                status: 'unauthenticated',
+                session: null
+            }
+        },
+
+        logout: (): AuthState => ({
+            status: 'unauthenticated',
+            session: null
+        }),
+    },
+});
+
+export const {
+    setCredentials,
+    initializeAuth,
+    logout,
+} = authSlice.actions;
+
+export default authSlice.reducer;
+

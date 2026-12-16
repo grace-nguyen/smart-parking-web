@@ -1,41 +1,44 @@
 'use client';
-import { useAppSelector } from '@/store/hooks';
-import { Loader2 } from 'lucide-react';
+
+import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { ReactNode, useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+
+import { useAppSelector } from '@/store/hooks';
+import { selectAuthStatus } from '../authSelectors';
 
 interface AuthGuardProps {
     readonly children: ReactNode;
 }
 
 export default function AuthGuard({ children }: AuthGuardProps) {
-    const { isAuthenticated, token } = useAppSelector((state) => state.auth);
+    const status = useAppSelector(selectAuthStatus);
     const router = useRouter();
 
-    const [ mounted, setMounted ] = useState<boolean>(false);
-
     useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    useEffect(() => {
-        if (mounted && (!isAuthenticated || !token)) {
-            router.push('/login');
+        if (status === 'unauthenticated') {
+            router.replace('/login');
         }
-    }, [mounted, isAuthenticated, token, router]);
+    }, [status, router])
 
-    if (!mounted) {
+    if (status !== 'authenticated') {
         return (
-            <div className='min-h-screen flex flex-col items-center justify-center bg-slate-50'>
-                <Loader2 className='animate-spin text-indigo-600 mb-4' size={40} />
-            </div>
-        );
-    }
+            <div
+                role='status'
+                className='min-h-screen flex flex-col items-center justify-center bg-slat-50'
+            >
+                <Loader2 
+                    className='animate-spin text-indigo-600 mb-4'
+                    size={40}
+                    aria-hidden="true"
+                />
 
-    if (!isAuthenticated || !token) {
-        return (
-            <div className='min-h-screen flex flex-col items-center justify-center bg-slate-50'>
-                <Loader2 className='animate-spin text-indigo-600 mb-4' size={40} />
+                <p className='text-slate-500 font-medium'>
+                    {status === 'initializing'
+                        ? 'Verifying your session...'
+                        : 'Redirecting to sign in...'
+                    }
+                </p>
             </div>
         );
     }
