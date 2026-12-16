@@ -1,8 +1,7 @@
 import { Car, LayoutDashboard, LogOut } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useAppDispatch } from '@/store/hooks';
-import { logout } from "@/features/auth/authSlice";
+import { useEndSession } from "@/features/auth/hooks/useEndSession"
 
 const menuItems = [
     { 
@@ -20,12 +19,12 @@ const menuItems = [
 export default function Sidebar() {
     const pathname = usePathname();
 
-    const dispatch = useAppDispatch();
+    const endSession = useEndSession();
     const router = useRouter();
 
     const handleLogout = () => {
-        dispatch(logout());
-        router.push('/login');
+        endSession();
+        router.replace('/login');
     }
 
     return (
